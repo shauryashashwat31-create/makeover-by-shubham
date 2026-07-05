@@ -1,0 +1,19 @@
+{
+  "summary": "Frontend-only regression smoke for deployment-safety fix (REACT_APP_/EXPO_PUBLIC_ dual-prefix + config-error fallback). Login page renders at /login (no white screen), admin login succeeds, /admin dashboard mounts, hard-navigate to /admin/services still renders (auth-lock fix retained). No JS console errors. Bundle inspection of /app/frontend/src/lib/supabase.js and App.js confirms: both env prefixes supported (REACT_APP_* takes precedence when present), supabaseConfigError branch renders [data-testid=config-error] card when vars are missing, createClient uses placeholder fallbacks so it never throws at module load.",
+  "tested_scope": ["frontend", "auth", "integration"],
+  "passed": [
+    "GET /login renders [data-testid=login-email-input] (no white screen)",
+    "[data-testid=config-error] correctly absent at runtime (REACT_APP_ vars present)",
+    "Admin login (admin@makeoverbyshubham.com) redirects to /admin",
+    "Admin dashboard renders (Salon Command, revenue cards, employees=1)",
+    "Hard-navigate /admin/services renders Services catalog (auth-lock regression retained)",
+    "Zero console errors across the flow",
+    "Code review: supabase.js supports REACT_APP_* || EXPO_PUBLIC_* fallback chain",
+    "Code review: App.js gates on supabaseConfigError before rendering AuthProvider tree"
+  ],
+  "failed": [],
+  "action_items": [],
+  "success_rate": {"backend": "skipped", "frontend": "100%"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}

@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Toaster } from './components/ui/sonner';
 import { AuthProvider, useAuth } from './lib/auth';
+import { supabaseConfigError } from './lib/supabase';
 
 import Login from './pages/Login';
 import AdminDashboard from './pages/AdminDashboard';
@@ -40,6 +41,20 @@ function RootRedirect() {
 }
 
 export default function App() {
+  if (supabaseConfigError) {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-6 bg-background">
+        <div className="luxe-card max-w-lg p-8" data-testid="config-error">
+          <div className="tracker mb-2">Configuration required</div>
+          <h1 className="font-display text-3xl mb-4">Supabase env vars missing</h1>
+          <p className="text-sm text-muted-foreground mb-4">{supabaseConfigError}</p>
+          <p className="text-xs text-muted-foreground">
+            After adding the variables in Vercel → Settings → Environment Variables, redeploy the project.
+          </p>
+        </div>
+      </div>
+    );
+  }
   return (
     <AuthProvider>
       <BrowserRouter>
