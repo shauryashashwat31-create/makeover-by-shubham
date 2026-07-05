@@ -1,0 +1,27 @@
+{
+  "summary": "Targeted regression on Reports.jsx useMemo refactor (moved billIds Set inside useMemo, deps=[items, filteredBills]). Admin login → /admin/reports mounts, all 4 summary cards render, all 4 range pills (Today/Last 7 days/This month/All time) toggle without JS errors, all 3 sections (By service, By employee, Revenue by bill) render, and all 3 CSV export buttons (export-services, export-employees, export-bills) trigger real file downloads (services-all.csv, employees-all.csv, bills-all.csv). NO react-hooks/useMemo/exhaustive-deps console errors. Regression clean on /admin, /admin/services, /admin/billing. Fix verified — safe to first-finish.",
+  "tested_scope": ["frontend"],
+  "passed": [
+    "admin@makeoverbyshubham.com / Admin@123 login → /admin",
+    "/admin/reports mounts without error",
+    "4 summary cards visible: Revenue, Bills, GST collected, Discounts",
+    "Range switcher pills work: Today, Last 7 days, This month, All time (all clicks succeeded, no JS errors)",
+    "Section 'By service' renders",
+    "Section 'By employee (commission)' renders",
+    "Section 'Revenue by bill' renders",
+    "CSV export-services triggers download 'services-all.csv'",
+    "CSV export-employees triggers download 'employees-all.csv'",
+    "CSV export-bills triggers download 'bills-all.csv'",
+    "Zero react-hooks / useMemo / exhaustive-deps warnings in console",
+    "Regression: /admin (OVERVIEW) mounts",
+    "Regression: /admin/services mounts",
+    "Regression: /admin/billing (New Invoice) mounts"
+  ],
+  "failed": [],
+  "action_items": [
+    "Non-blocking (pre-existing, also noted iter_4): recharts warning 'The width(-1) and height(-1) of chart should be greater than 0' on Dashboard — cosmetic container-size race, unrelated to this fix."
+  ],
+  "success_rate": {"backend": "skipped", "frontend": "100% (13/13 checks)"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}

@@ -48,8 +48,10 @@ export default function Reports() {
 
   const from = ranges[range].from();
   const filteredBills = useMemo(() => bills.filter(b => new Date(b.created_at) >= from), [bills, from]);
-  const billIds = new Set(filteredBills.map(b => b.id));
-  const filteredItems = useMemo(() => items.filter(it => billIds.has(it.bill_id)), [items, billIds]);
+  const filteredItems = useMemo(() => {
+    const billIds = new Set(filteredBills.map(b => b.id));
+    return items.filter(it => billIds.has(it.bill_id));
+  }, [items, filteredBills]);
 
   const revenue = filteredBills.reduce((s, b) => s + Number(b.total), 0);
   const gstTotal = filteredBills.reduce((s, b) => s + Number(b.gst), 0);
