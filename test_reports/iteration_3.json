@@ -1,0 +1,63 @@
+{
+  "summary": "Admin login and /admin dashboard render correctly (Employees stat = 1, confirming Priya was created in iteration 2). HOWEVER every admin sub-route (/admin/services, /admin/employees, /admin/billing, /admin/settings) is stuck on a 'LOADING …' spinner and never renders any content. Because of this, NONE of the 12 planned test flows in this iteration could be verified end-to-end (services CRUD, billing, invoice, row-key regression, settings, logout, employee login, RLS, silent-auth). The RLS 500s from iteration 2 appear resolved for the dashboard query, but there is a new blocker at the page-level: sub-page components hang on their initial data fetch (or the RequireAuth/route guard never resolves for these routes).",
+  "tested_scope": ["frontend", "auth", "integration"],
+  "passed": [
+    "Admin login (admin@makeoverbyshubham.com / Admin@123) → redirects to /admin",
+    "/admin dashboard renders: Today/Week/Month/Lifetime Revenue cards, Bills/Customers/Employees cards, 14-day Revenue Trend chart, sidebar (Dashboard, Billing, Employees, Services, Customers, Reports, Settings)",
+    "Dashboard reports Employees=1 → confirms Priya row exists in DB from iteration 2 (RLS on employees SELECT is now working)"
+  ],
+  "failed": [
+    {
+      "area": "admin sub-routes hang on LOADING",
+      "issue": "Navigating to /admin/services, /admin/employees, /admin/billing, /admin/settings shows only a centered 'LOADING …' text. No form, no add button, no table ever renders. Every data-testid on those pages (add-service, add-employee-button, cust-name-input, salon-name, logout-button, etc.) times out at 8s.",
+      "evidence": "Screenshots captured show identical 'LOADING …' state on all four sub-routes. Playwright waits for [data-testid=add-service], [data-testid=add-employee-button], [data-testid=cust-name-input], [data-testid=salon-name] all timed out. Dashboard on the same session rendered fine, so it is not an auth/session issue.",
+      "priority": "HIGH"
+    },
+    {
+      "area": "services CRUD (blocked)",
+      "issue": "Cannot create Classic Haircut or Beard Trim — /admin/services never leaves LOADING.",
+      "evidence": "wait_for_selector [data-testid=add-service] timed out 8s.",
+      "priority": "HIGH"
+    },
+    {
+      "area": "billing end-to-end (blocked)",
+      "issue": "/admin/billing stuck on LOADING; cust-name-input, row-service-*, create-invoice-button never mount. Invoice cannot be created → invoice view, PDF, WhatsApp deep-link, print all unverifiable.",
+      "evidence": "wait_for_selector [data-testid=cust-name-input] timed out 8s; URL stayed /admin/billing.",
+      "priority": "HIGH"
+    },
+    {
+      "area": "row-key stability regression (blocked)",
+      "issue": "Cannot verify crypto.randomUUID row-key fix because billing page never renders. row-delete-{i} testids also not observable.",
+      "evidence": "add-service-row selector timed out on /admin/billing.",
+      "priority": "HIGH"
+    },
+    {
+      "area": "settings persistence (blocked)",
+      "issue": "/admin/settings never leaves LOADING; salon-name input not mounted; cannot test save/reload persistence.",
+      "evidence": "wait_for_selector [data-testid=salon-name] timed out 8s.",
+      "priority": "HIGH"
+    },
+    {
+      "area": "logout + employee login + RLS route guard (blocked)",
+      "issue": "logout-button not found (likely lives in a page whose sub-route hangs, or in a header hidden until sub-route mounts). Could not sign in as Priya, so employee dashboard commission=330 check and /admin→/employee redirect check are unverified.",
+      "evidence": "page.query_selector('[data-testid=\"logout-button\"]') returned null both on the hanging sub-routes and after returning to /admin.",
+      "priority": "HIGH"
+    },
+    {
+      "area": "silent-auth-failure toast (blocked)",
+      "issue": "Login form did not remount after the aborted admin flow (email input not found on /login), so bad-credential toast test could not be executed this iteration.",
+      "evidence": "Page.fill 'input[type=email]' timed out on second visit to /login.",
+      "priority": "MEDIUM"
+    }
+  ],
+  "action_items": [
+    "URGENT: debug why /admin/services, /admin/employees, /admin/billing, /admin/settings all hang on a persistent 'LOADING …' state while /admin renders fine. Likely a shared loader-gated query (e.g. a useEffect that awaits Promise.all([services, employees, settings]) and one of those promises never resolves — check for a table/RPC that still 500s, or a query that never .then()s on error). Inspect Network tab on /admin/billing: any pending XHR to Supabase that doesn't return? Any per-page ErrorBoundary swallowing the throw?",
+    "Confirm client-side that supabase queries have a .catch that clears the loading state — currently a rejected promise likely leaves 'loading=true' forever.",
+    "Once sub-pages render, verify newly added data-testid='row-delete-{i}' in Billing.jsx is applied to the correct button.",
+    "Re-run full iteration 3 test-suite after the LOADING hang is fixed."
+  ],
+  "success_rate": {"backend": "n/a (Supabase direct; dashboard-scope queries succeed, sub-page queries hang)", "frontend": "~15% (2/13 flows verified: admin login, admin dashboard)"},
+  "retest_needed": true,
+  "full_testing_deferred": true,
+  "test_credentials": "Read from /app/memory/test_credentials.md — admin creds work. Priya employee creds not exercisable this iteration."
+}
