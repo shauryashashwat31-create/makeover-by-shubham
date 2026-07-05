@@ -1,56 +1,86 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
-import { HOME } from "@/constants/testIds";
+import React from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { Toaster } from './components/ui/sonner';
+import { AuthProvider, useAuth } from './lib/auth';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+import Login from './pages/Login';
+import AdminDashboard from './pages/AdminDashboard';
+import EmployeeDashboard from './pages/EmployeeDashboard';
+import Billing from './pages/Billing';
+import Employees from './pages/Employees';
+import Services from './pages/Services';
+import Customers from './pages/Customers';
+import Reports from './pages/Reports';
+import Settings from './pages/Settings';
+import InvoiceView from './pages/InvoiceView';
+import AppLayout from './components/layout/AppLayout';
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
-    }
-  };
-
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
-  return (
-    <div>
-      <header className="App-header">
-        <a
-          data-testid={HOME.emergentLink}
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
-    </div>
-  );
-};
-
-function App() {
-  return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
-  );
+function RequireAuth({ children, role }) {
+  const { session, profile, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-muted-foreground">
+        <span className="tracker">Loading…</span>
+      </div>
+    );
+  }
+  if (!session) return <Navigate to="/login" replace />;
+  if (!profile) return <Navigate to="/login" replace />;
+  if (role && profile.role !== role) {
+    return <Navigate to={profile.role === 'admin' ? '/admin' : '/employee'} replace />;
+  }
+  return children;
 }
 
-export default App;
+function RootRedirect() {
+  const { session, profile, loading } = useAuth();
+  if (loading) return null;
+  if (!session) return <Navigate to="/login" replace />;
+  return <Navigate to={profile?.role === 'admin' ? '/admin' : '/employee'} replace />;
+}
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<RootRedirect />} />
+          <Route path="/login" element={<Login />} />
+
+          {/* Admin */}
+          <Route
+            element={
+              <RequireAuth role="admin">
+                <AppLayout />
+              </RequireAuth>
+            }
+          >
+            <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/billing" element={<Billing />} />
+            <Route path="/admin/employees" element={<Employees />} />
+            <Route path="/admin/services" element={<Services />} />
+            <Route path="/admin/customers" element={<Customers />} />
+            <Route path="/admin/reports" element={<Reports />} />
+            <Route path="/admin/settings" element={<Settings />} />
+            <Route path="/admin/invoice/:id" element={<InvoiceView />} />
+          </Route>
+
+          {/* Employee */}
+          <Route
+            element={
+              <RequireAuth role="employee">
+                <AppLayout />
+              </RequireAuth>
+            }
+          >
+            <Route path="/employee" element={<EmployeeDashboard />} />
+            <Route path="/employee/invoice/:id" element={<InvoiceView />} />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </BrowserRouter>
+      <Toaster richColors position="top-right" />
+    </AuthProvider>
+  );
+}
