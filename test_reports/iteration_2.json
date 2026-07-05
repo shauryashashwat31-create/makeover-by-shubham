@@ -1,0 +1,78 @@
+{
+  "summary": "Auth is fixed (admin login now lands on /admin, dashboard renders, sidebar nav intact). HOWEVER, the Supabase REST layer is returning HTTP 500 on multiple table/RPC calls, which cascades into failures across Services, Billing, Invoice, Settings, and Customer flows. Only Login, Admin Dashboard shell, Sidebar links, and Employee creation (admin session persistence fix — CONFIRMED) work end-to-end. Every downstream feature that reads/writes bills, services, or app_settings is broken by the 500s. This looks like schema/RLS not fully applied (or a missing column/policy) rather than a UI bug.",
+  "tested_scope": ["frontend", "auth", "integration"],
+  "passed": [
+    "Admin login → /admin (redirect works, auth.jsx profile fetch succeeds now)",
+    "Admin dashboard renders with all stat cards (Today/Week/Month/Lifetime revenue, Bills, Customers, Employees) and 14-day chart shell (values all 0 due to 500s on bills)",
+    "Sidebar contains all 7 nav testids: nav-dashboard, nav-billing, nav-employees, nav-services, nav-customers, nav-reports, nav-settings",
+    "Employees page loaded; new employee creation form fills; on Save admin REMAINS on /admin/employees (supabaseEphemeral fix VERIFIED — admin was NOT logged out)",
+    "Billing page shell loads: cust-name-input, cust-phone-input, add-service-row, primary-employee, payment-method (UPI selectable), Create Invoice button all present; employee dropdown correctly populated with Priya Sharma"
+  ],
+  "failed": [
+    {
+      "area": "supabase 500s (env/schema)",
+      "issue": "Multiple background XHRs to Supabase REST return HTTP 500 across Services list, Settings, Bills insert, and post-employee-create list refresh. Console shows 7+ 'Failed to load resource: server responded with 500' after landing on /admin.",
+      "evidence": "Chrome console (captured): repeated 'Failed to load resource: the server responded with a status of 500 ()' when navigating to /admin/services, /admin/settings, /admin/billing (services dropdown empty), and after saving employee (list doesn't refresh).",
+      "priority": "HIGH"
+    },
+    {
+      "area": "services CRUD (blocked by 500)",
+      "issue": "add-service button never appears on /admin/services (page body doesn't render the 'New service' CTA because the services query 500s and the list component likely errors before mounting the toolbar).",
+      "evidence": "Playwright: 'waiting for locator [data-testid=add-service]' → 8s timeout on /admin/services.",
+      "priority": "HIGH"
+    },
+    {
+      "area": "billing → services dropdown empty",
+      "issue": "row-service-0/1/2 <select> elements contain only 'Select' — services list from Supabase never populates because /rest/v1/services 500s. Consequently subtotal/GST/Total stay ₹0.00 and Total 1198 cannot be reached.",
+      "evidence": "Screenshot of /admin/billing shows all three service dropdowns as 'Select' with Summary Subtotal ₹0.00, GST ₹0.00, Total ₹0.00. r0s/r2s values captured empty strings.",
+      "priority": "HIGH"
+    },
+    {
+      "area": "invoice creation (blocked)",
+      "issue": "Clicking create-invoice-button does not navigate to /admin/invoice/:id (timeout 10s). Likely because next_invoice_number RPC or bills insert 500s (same root cause) and/or because there are zero valid service rows to submit.",
+      "evidence": "Playwright: 'waiting for navigation to **/admin/invoice/** ' timed out; URL stayed at /admin/billing.",
+      "priority": "HIGH"
+    },
+    {
+      "area": "row-key stability regression (blocked)",
+      "issue": "Cannot verify crypto.randomUUID row-key fix because (a) service dropdowns are empty so row 0 and row 2 can't be given distinct 'service' values, and (b) the per-row delete testid 'row-delete-{i}' is not present — code appears to use an unlabeled trash icon button instead.",
+      "evidence": "page.query_selector('[data-testid=\"row-delete-1\"]') returned null; billing screenshot shows trash icons without testids.",
+      "priority": "MEDIUM"
+    },
+    {
+      "area": "settings persistence (blocked)",
+      "issue": "salon-name input not present on /admin/settings — the settings page likely errored out due to a 500 on the app_settings SELECT and rendered no form.",
+      "evidence": "page.query_selector('[data-testid=\"salon-name\"]') returned null on /admin/settings.",
+      "priority": "HIGH"
+    },
+    {
+      "area": "logout / employee login flow (blocked)",
+      "issue": "logout-button testid not present in the current view (probably because we ended on /admin/settings which failed to mount its layout; or the logout button lives in a header that was replaced by an error boundary). Could not proceed to Priya employee login, employee dashboard commission=330 check, or RLS /admin redirect test.",
+      "evidence": "page.query_selector('[data-testid=\"logout-button\"]') returned null on /admin/settings.",
+      "priority": "MEDIUM"
+    },
+    {
+      "area": "supabase client warning",
+      "issue": "'Multiple GoTrueClient instances detected in the same browser context' — supabaseEphemeral() and the main client are both alive under the same storage key. Not blocking (admin session did persist), but flagged as advised by Supabase.",
+      "evidence": "Console warning after clicking emp-save.",
+      "priority": "LOW"
+    },
+    {
+      "area": "recharts warning",
+      "issue": "'The width(-1) and height(-1) of chart should be greater than 0' — the 14-day revenue chart container has zero size during initial render.",
+      "evidence": "Console warning on /admin dashboard load.",
+      "priority": "LOW"
+    }
+  ],
+  "action_items": [
+    "URGENT: inspect Supabase project — the 500s are almost certainly from a missing column, a missing FK, or an RLS policy referencing something that doesn't exist. Re-run /app/SUPABASE_SETUP.sql end-to-end and confirm services, bills, bill_items, app_settings tables + next_invoice_number RPC + all policies exist. Also check Supabase Postgres logs for the exact error message on the failing queries (services SELECT, bills INSERT, app_settings SELECT).",
+    "Add data-testid='row-delete-{i}' to the per-row delete/trash button in Billing.jsx so the row-key stability regression can be verified deterministically.",
+    "Add a visible error toast in Services, Settings, and Billing when Supabase returns 500, so users don't see a blank/empty form. Currently the pages just render nothing.",
+    "Ensure logout-button and salon-name inputs are rendered even when the settings/query fails (guard against undefined settings row → fall back to empty defaults).",
+    "Investigate the 'Multiple GoTrueClient instances' warning — pass a distinct storageKey to supabaseEphemeral() to avoid sharing localStorage with the primary client."
+  ],
+  "success_rate": {"backend": "n/a (Supabase direct; but observed multiple 500s on REST calls)", "frontend": "~35% (5/13 planned flows verified end-to-end; 8 blocked by Supabase 500s)"},
+  "retest_needed": true,
+  "full_testing_deferred": true,
+  "test_credentials": "Read from /app/memory/test_credentials.md. Admin login now works. Employee 'Priya' credentials could not be exercised because employee-list refresh 500'd and logout flow was blocked."
+}
