@@ -10,6 +10,7 @@ export const supabase = createClient(url, anon, {
     detectSessionInUrl: false,
     storage: window.localStorage,
     storageKey: 'mbs-auth',
+    lock: (_name, _acquireTimeout, fn) => fn(),
   },
 });
 

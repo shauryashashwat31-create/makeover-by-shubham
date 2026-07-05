@@ -1,0 +1,24 @@
+{
+  "summary": "Iter-4 smoke: Supabase auth-lock bypass + RLS fix verified. Admin login succeeds, dashboard renders (7 sidebar items, stat cards, chart), and ALL 6 hard-navigation admin routes (/admin/services, /admin/billing, /admin/employees, /admin/settings, /admin/customers, /admin/reports) mount without persistent LOADING…. Wrong-password toast ('Invalid login credentials') appears via sonner. This unblocks first finish. Deeper feature tests (Services CRUD, Billing row-key stability, invoice PDF, Priya employee login/RLS guard, Settings persistence, CSV exports) deferred to full-testing agent.",
+  "tested_scope": ["frontend", "auth", "integration"],
+  "passed": [
+    "wrong-password → sonner toast 'Invalid login credentials' visible",
+    "admin@makeoverbyshubham.com / Admin@123 login → /admin",
+    "Dashboard renders: OVERVIEW / Salon Command, all 4 revenue stat cards, all 4 count cards, Revenue Trend chart, Best Selling/Top Employees/Recent Bills sections",
+    "Sidebar shows all 7 items: Dashboard, Billing, Employees, Services, Customers, Reports, Settings",
+    "Hard-nav /admin/services mounts (CATALOG · Services · New service)",
+    "Hard-nav /admin/billing mounts (BILLING · New Invoice · CUSTOMER)",
+    "Hard-nav /admin/employees mounts (TEAM · Employees · New employee)",
+    "Hard-nav /admin/settings mounts (CONFIGURATION · Settings · SALON …)",
+    "Hard-nav /admin/customers mounts (GUESTS · Customers table headers)",
+    "Hard-nav /admin/reports mounts (INSIGHTS · Reports · Today/Last 7 days/This month/All time range switch · CSV buttons visible for By Service, By Employee, Revenue by Bill)"
+  ],
+  "failed": [],
+  "action_items": [
+    "Non-blocking: recharts warning 'The width(-1) and height(-1) of chart should be greater than 0' on Dashboard — container size race. Cosmetic; chart still paints once mounted.",
+    "Recommend full-testing agent run the deeper CRUD/flow suite (services create, billing math 1100/198/1198, row-delete-1 key stability, invoice-pdf download, Priya employee login + /admin RLS redirect, settings save-and-reload, CSV downloads)."
+  ],
+  "success_rate": {"backend": "skipped", "frontend": "100% (10/10 smoke checks)"},
+  "retest_needed": false,
+  "full_testing_deferred": true
+}

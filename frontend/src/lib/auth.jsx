@@ -30,7 +30,7 @@ export function AuthProvider({ children }) {
       setSession(data.session);
       await loadProfile(data.session?.user?.id);
       setLoading(false);
-    });
+    }).catch(() => { if (mounted) setLoading(false); });
     const { data: sub } = supabase.auth.onAuthStateChange(async (_e, s) => {
       setSession(s);
       await loadProfile(s?.user?.id);
