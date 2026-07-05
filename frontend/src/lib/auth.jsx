@@ -44,8 +44,14 @@ export function AuthProvider({ children }) {
   const signIn = async (email, password) => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
-    await loadProfile(data.user.id);
-    return data;
+    const { data: prof, error: pErr } = await supabase.from('profiles').select('*').eq('id', data.user.id).maybeSingle();
+    if (pErr) throw pErr;
+    if (!prof) {
+      await supabase.auth.signOut();
+      throw new Error('Your account exists but no profile is set up. Ask the admin to run SUPABASE_SETUP.sql or add your profile.');
+    }
+    setProfile(prof);
+    return { ...data, profile: prof };
   };
 
   const signOut = async () => {
