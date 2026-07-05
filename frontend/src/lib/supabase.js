@@ -21,5 +21,6 @@ export const supabaseEphemeral = () =>
       persistSession: false,
       autoRefreshToken: false,
       detectSessionInUrl: false,
+      storageKey: 'mbs-auth-ephemeral',
     },
   });

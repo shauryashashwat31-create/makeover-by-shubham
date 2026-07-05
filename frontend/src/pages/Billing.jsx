@@ -164,7 +164,7 @@ export default function Billing() {
                     </select>
                   </div>
                   <div className="col-span-2 sm:col-span-1">
-                    <button onClick={() => removeRow(i)} className="w-full h-9 flex items-center justify-center border border-border rounded-sm text-muted-foreground hover:text-destructive">
+                    <button data-testid={`row-delete-${i}`} onClick={() => removeRow(i)} className="w-full h-9 flex items-center justify-center border border-border rounded-sm text-muted-foreground hover:text-destructive">
                       <Trash2 className="h-4 w-4" strokeWidth={1.4} />
                     </button>
                   </div>
