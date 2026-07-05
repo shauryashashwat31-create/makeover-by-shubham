@@ -68,7 +68,8 @@ export default function InvoiceView() {
   const nativeShare = async () => {
     const text = `${settings.salon_name || 'Makeover by Shubham'} — Invoice ${bill.invoice_number}\nTotal: ${inr(bill.total)}`;
     if (navigator.share) {
-      try { await navigator.share({ title: 'Invoice', text }); } catch {}
+      try { await navigator.share({ title: 'Invoice', text }); }
+      catch (err) { if (err?.name !== 'AbortError') console.warn('share failed', err); }
     } else {
       await navigator.clipboard.writeText(text);
       toast.success('Invoice summary copied');

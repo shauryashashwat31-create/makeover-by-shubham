@@ -14,7 +14,7 @@ export default function Billing() {
   const [employees, setEmployees] = useState([]);
   const [customerName, setCustomerName] = useState('');
   const [customerPhone, setCustomerPhone] = useState('');
-  const [rows, setRows] = useState([{ serviceId: '', qty: 1, employeeId: '' }]);
+  const [rows, setRows] = useState([{ id: crypto.randomUUID(), serviceId: '', qty: 1, employeeId: '' }]);
   const [discount, setDiscount] = useState(0);
   const [paymentMethod, setPaymentMethod] = useState('cash');
   const [primaryEmployeeId, setPrimaryEmployeeId] = useState('');
@@ -45,7 +45,7 @@ export default function Billing() {
     return { subtotal, gst, disc, total };
   }, [rows, services, discount]);
 
-  const addRow = () => setRows([...rows, { serviceId: '', qty: 1, employeeId: primaryEmployeeId }]);
+  const addRow = () => setRows([...rows, { id: crypto.randomUUID(), serviceId: '', qty: 1, employeeId: primaryEmployeeId }]);
   const removeRow = (i) => setRows(rows.filter((_, idx) => idx !== i));
   const updateRow = (i, patch) => setRows(rows.map((r, idx) => (idx === i ? { ...r, ...patch } : r)));
 
@@ -144,7 +144,7 @@ export default function Billing() {
             </div>
             <div className="space-y-3">
               {rows.map((r, i) => (
-                <div key={i} className="grid grid-cols-12 gap-3 items-end">
+                <div key={r.id} className="grid grid-cols-12 gap-3 items-end">
                   <div className="col-span-12 sm:col-span-5">
                     <label className="tracker mb-1 block">Service</label>
                     <select data-testid={`row-service-${i}`} value={r.serviceId} onChange={e => updateRow(i, { serviceId: e.target.value })} className="w-full border border-border bg-transparent py-2 px-2 rounded-sm focus:outline-none focus:border-primary">

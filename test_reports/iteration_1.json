@@ -1,0 +1,33 @@
+{
+  "summary": "Frontend-only smoke test for Makeover by Shubham (Supabase + React). Login page renders correctly with luxury design; route protection works (/admin redirects to /login). Auth submission fires without JS errors but session is not established (profile row missing) — this is the SUPABASE_SETUP.sql prerequisite flagged in the review request, not a code bug. Post-auth flows (Billing row-key stability, InvoiceView native share fallback, PDF download) could not be executed because they require an authenticated /admin session. No console/page errors observed on login flow.",
+  "tested_scope": ["frontend", "auth", "integration"],
+  "passed": [
+    "Login page loads at /login with luxury design (Cormorant Garamond title 'Makeover by Shubham', gold accent 'by Shubham', SIGN IN eyebrow, email/password/submit inputs with correct data-testids)",
+    "Route protection: navigating to /admin without session correctly redirects to /login",
+    "Login form submits without throwing JS errors or unhandled promise rejections (0 critical console errors)",
+    "Static assets and Supabase client initialize (no bundle/import errors)"
+  ],
+  "failed": [
+    {
+      "area": "auth (env, not code)",
+      "issue": "Sign-in with admin@makeoverbyshubham.com / Admin@123 does not navigate to /admin — user remains on /login after 5s. No visible error toast surfaced (only 'Welcome back' heading text).",
+      "evidence": "Per /app/frontend/src/lib/auth.jsx, profile is fetched via profiles.eq('id', userId). If SUPABASE_SETUP.sql was not run in the Supabase Dashboard, the profiles row for UID d53c3ae6-b588-4a6e-9c66-11a45c6fdb88 does not exist, so RequireAuth sees profile=null and Login page keeps user in place. Review request explicitly flags this as an env setup issue.",
+      "priority": "MEDIUM"
+    },
+    {
+      "area": "post-auth coverage (blocked)",
+      "issue": "Billing row-key stability test, InvoiceView native share fallback, PDF download, and WhatsApp share could not be exercised — all require an authenticated /admin session.",
+      "evidence": "Playwright reached /admin/billing only if login succeeds; since auth is blocked, tests were skipped.",
+      "priority": "MEDIUM"
+    }
+  ],
+  "action_items": [
+    "Apply /app/SUPABASE_SETUP.sql in the Supabase Dashboard → SQL Editor to seed the profiles row for the admin UID (env setup, not code).",
+    "After SQL is applied, re-run testing to verify: (a) Billing row values persist when the middle row is removed, (b) InvoiceView Share button falls back to clipboard without unhandled rejection in headless env, (c) PDF button triggers jsPDF blob download without JS errors.",
+    "Optional: surface a user-visible toast/error in Login.jsx when signIn returns an error or when profile fetch returns null, so silent auth failures don't look like a broken button."
+  ],
+  "success_rate": {"backend": "n/a (no FastAPI backend; Supabase used directly)", "frontend": "60% (3/5 planned checks passed; 2 blocked by env)"},
+  "retest_needed": true,
+  "full_testing_deferred": true,
+  "test_credentials": "Read from /app/memory/test_credentials.md — admin@makeoverbyshubham.com / Admin@123 (UID d53c3ae6-b588-4a6e-9c66-11a45c6fdb88)."
+}
