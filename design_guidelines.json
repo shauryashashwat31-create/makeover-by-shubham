@@ -1,0 +1,93 @@
+{
+  "project_name": "Makeover by Shubham",
+  "theme": "light",
+  "archetype": "Archetype 1 (Organic & Earthy) mixed with Archetype 5 (Luxury) - Light Luxury Elegance",
+  "mood": "Premium, elegant, warm, editorial, sophisticated, professional",
+  "colors": {
+    "background": "40 33% 98%",
+    "foreground": "0 0% 10%",
+    "card": "0 0% 100%",
+    "card_foreground": "0 0% 10%",
+    "popover": "0 0% 100%",
+    "popover_foreground": "0 0% 10%",
+    "primary": "43 46% 56%",
+    "primary_foreground": "0 0% 100%",
+    "secondary": "40 10% 94%",
+    "secondary_foreground": "0 0% 10%",
+    "muted": "40 20% 94%",
+    "muted_foreground": "40 5% 40%",
+    "accent": "43 46% 56%",
+    "accent_foreground": "0 0% 100%",
+    "destructive": "0 84% 60%",
+    "destructive_foreground": "0 0% 100%",
+    "border": "40 20% 90%",
+    "input": "40 20% 90%",
+    "ring": "43 46% 56%"
+  },
+  "typography": {
+    "fonts": {
+      "headings": "'Cormorant Garamond', serif",
+      "body": "'Outfit', sans-serif",
+      "mono": "'JetBrains Mono', monospace"
+    },
+    "hierarchy": {
+      "h1": "text-4xl sm:text-5xl font-light tracking-tight",
+      "h2": "text-2xl sm:text-3xl font-normal tracking-tight",
+      "h3": "text-xl sm:text-2xl font-normal",
+      "h4": "text-lg sm:text-xl font-medium font-sans",
+      "body": "text-base leading-relaxed font-sans",
+      "small_label": "text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground",
+      "numbers": "font-mono text-sm tracking-tight"
+    }
+  },
+  "layout_and_spacing": {
+    "scale": "Generous spacing. Use p-6, p-8, p-12. Avoid cramped layouts.",
+    "dashboard_grid": "Bento-style Control Room Grid: grid-cols-1 md:grid-cols-3 lg:grid-cols-4 with gap-6. Strict hierarchy.",
+    "alignment": "Left-align forms and dense content. Center-align hero moments or empty states."
+  },
+  "surfaces_and_micro_themes": {
+    "glassmorphism": "Use backdrop-blur-xl bg-white/70 with a delicate 1px border-white/40 for sticky headers and modals.",
+    "cards": "Flat white background, 1px subtle border (#E8E6E1), no drop shadow by default. Hover: slight lift and shadow-sm.",
+    "sidebar": "Solid dark charcoal (bg-[#1A1A1A]) with gold/beige text for high-contrast luxury feel, or frosted glass over pearl background. Let's stick to glassmorphism or clean white with subtle borders."
+  },
+  "component_rules": {
+    "buttons": "Primary: Gold bg, White text, rounded-sm, hover:brightness-110. Secondary: Transparent with 1px border-border, rounded-sm.",
+    "inputs": "bg-transparent, border-b-2 or fully enclosed with subtle border, rounded-sm. Focus ring in gold.",
+    "tables": "Clean, generous row padding (py-4), Cormorant Garamond for column headers, JetBrains Mono for financial figures.",
+    "charts": "Recharts. Use monochromatic gold palettes (e.g., #C5A059, #D4C3A3, #E8DFCE). No generic rainbow colors."
+  },
+  "media_urls": {
+    "login_background": {
+      "url": "https://images.pexels.com/photos/13068377/pexels-photo-13068377.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "Chic modern beauty salon with black and white decor, offering a luxury experience."
+    },
+    "salon_hero_reference": {
+      "url": "https://images.pexels.com/photos/7195809/pexels-photo-7195809.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "description": "White reception counter with stylish beauty supplies."
+    },
+    "gold_texture": {
+      "url": "https://images.unsplash.com/photo-1545873509-33e944ca7655?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzZ8MHwxfHNlYXJjaHwxfHxnb2xkJTIwdGV4dHVyZSUyMGFic3RyYWN0fGVufDB8fHx8MTc4MzI0OTg3OXww&ixlib=rb-4.1.0&q=85",
+      "description": "Subtle gold metallic foil texture background for premium cards/invitations."
+    },
+    "employee_avatar_1": {
+      "url": "https://images.unsplash.com/photo-1606143412458-acc5f86de897?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2ODl8MHwxfHNlYXJjaHwyfHxlbGVnYW50JTIwZmFzaGlvbiUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MzI0OTg3OXww&ixlib=rb-4.1.0&q=85",
+      "description": "Elegant female portrait for employee avatar placeholder."
+    },
+    "employee_avatar_2": {
+      "url": "https://images.unsplash.com/photo-1603775020644-eb8decd79994?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA2ODl8MHwxfHNlYXJjaHwxfHxlbGVnYW50JTIwZmFzaGlvbiUyMHBvcnRyYWl0fGVufDB8fHx8MTc4MzI0OTg3OXww&ixlib=rb-4.1.0&q=85",
+      "description": "Elegant female portrait for employee avatar placeholder."
+    }
+  },
+  "instructions_to_main_agent": [
+    "CRITICAL: Do NOT use Inter, Roboto, or standard sans fonts for headings. You MUST use Cormorant Garamond for headings and Outfit for body.",
+    "Do NOT use heavy drop shadows. Keep surfaces flat or use subtle 1px borders.",
+    "Do NOT use generic blue or purple for primary colors. The primary color is a refined gold (HSL: 43 46% 56%).",
+    "Install Google Fonts in index.html: <link href='https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600&family=Outfit:wght@300;400;500;600&family=JetBrains+Mono:wght@400&display=swap' rel='stylesheet'>",
+    "Use Lucide React for icons, but set strokeWidth to 1 or 1.5 for a delicate, premium feel.",
+    "The admin dashboard should use a Bento grid. Ensure charts (Shadcn/Recharts) use the gold palette.",
+    "Ensure all interactive elements have data-testid attributes.",
+    "Use pure HTML + Tailwind for unique marketing/login layouts, and customized Shadcn components for complex interactions like Datepickers and Data Tables.",
+    "Create a clean, monochromatic invoice printable component that uses JetBrains Mono for pricing columns.",
+    "Do not use dark mode globally. This is a LIGHT theme luxury dashboard."
+  ]
+}
